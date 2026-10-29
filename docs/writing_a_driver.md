@@ -1928,7 +1928,8 @@ operation; the caller tries again.
 ### Init
 
 Power up the radio and set defaults: receiver off, PAN ID and short address
-0xffff, frame pending table disabled. Any RF calibration happens here.
+0xffff, frame pending table disabled. RF calibration happens here, unless the
+radio shares its RF front end with others and the board brings that up first.
 
 ### Deinit
 

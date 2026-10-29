@@ -11,6 +11,8 @@ All notable changes to wolfHAL are documented in this file.
 ### Drivers
 
 - **Platform root of trust:** Microchip TS50x (TS500 TrustFLEX) over I2C
+- **IEEE 802.15.4:** ESP32-C6
+- **RF PHY:** ESP32-C6
 
 ## [1.0.0] - 2026-11-18
 
