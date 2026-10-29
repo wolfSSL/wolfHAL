@@ -4,6 +4,10 @@ All notable changes to wolfHAL are documented in this file.
 
 ## [Unreleased]
 
+### Device APIs
+
+- IEEE 802.15.4
+
 ### Drivers
 
 - **Platform root of trust:** Microchip TS50x (TS500 TrustFLEX) over I2C
