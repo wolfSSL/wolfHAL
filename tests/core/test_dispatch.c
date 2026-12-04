@@ -694,6 +694,108 @@ static void Test_Display_ValidDispatch(void)
     WHAL_ASSERT_EQ(whal_Display_Deinit(&dev), WHAL_SUCCESS);
 }
 
+/* --- CAN dispatch tests --- */
+
+static whal_Error MockCanInit(whal_Can *d) { (void)d; return WHAL_SUCCESS; }
+static whal_Error MockCanDeinit(whal_Can *d) { (void)d; return WHAL_SUCCESS; }
+static whal_Error MockCanSend(whal_Can *d, const whal_Can_Frame *f) { (void)d; (void)f; return WHAL_SUCCESS; }
+static whal_Error MockCanRecv(whal_Can *d, whal_Can_Frame *f) { (void)d; (void)f; return WHAL_SUCCESS; }
+static whal_Error MockCanGetState(whal_Can *d, uint8_t *s, uint8_t *t, uint8_t *r) { (void)d; (void)s; (void)t; (void)r; return WHAL_SUCCESS; }
+static whal_Error MockCanRecover(whal_Can *d) { (void)d; return WHAL_SUCCESS; }
+
+static const whal_CanDriver mockCanDriver = {
+    .Init = MockCanInit,
+    .Deinit = MockCanDeinit,
+    .Send = MockCanSend,
+    .Recv = MockCanRecv,
+    .GetState = MockCanGetState,
+    .Recover = MockCanRecover,
+};
+
+static void Test_Can_NullDev(void)
+{
+    whal_Can_Frame frame = { .id = 0x123, .len = 1 };
+    WHAL_ASSERT_EQ(whal_Can_Init(NULL), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Deinit(NULL), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(NULL, &frame), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Recv(NULL, &frame), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_GetState(NULL, NULL, NULL, NULL), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Recover(NULL), WHAL_EINVAL);
+}
+
+static void Test_Can_NullDriver(void)
+{
+    whal_Can dev = { .driver = NULL };
+    WHAL_ASSERT_EQ(whal_Can_Init(&dev), WHAL_ENOTSUP);
+}
+
+static void Test_Can_BadFrame(void)
+{
+    whal_Can dev = { .driver = &mockCanDriver };
+    whal_Can_Frame stdIdTooBig = { .id = WHAL_CAN_STD_ID_MAX + 1 };
+    whal_Can_Frame extIdTooBig = { .id = WHAL_CAN_EXT_ID_MAX + 1, .flags = WHAL_CAN_FLAG_EXT };
+    whal_Can_Frame classicTooLong = { .id = 0x123, .len = 9 };
+    whal_Can_Frame brsClassic = { .id = 0x123, .flags = WHAL_CAN_FLAG_BRS };
+    whal_Can_Frame esiClassic = { .id = 0x123, .flags = WHAL_CAN_FLAG_ESI };
+    whal_Can_Frame rtrFd = { .id = 0x123, .flags = WHAL_CAN_FLAG_FD | WHAL_CAN_FLAG_RTR };
+    whal_Can_Frame fdTooLong = { .id = 0x123, .flags = WHAL_CAN_FLAG_FD,
+                                 .len = WHAL_CAN_MAX_DATA_LEN + 1 };
+    whal_Can_Frame fdBadLen = { .id = 0x123, .flags = WHAL_CAN_FLAG_FD, .len = 13 };
+    whal_Can_Frame unknownFlag = { .id = 0x123, .flags = 0x80 };
+
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, NULL), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Recv(&dev, NULL), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &stdIdTooBig), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &extIdTooBig), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &classicTooLong), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &brsClassic), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &esiClassic), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &rtrFd), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &fdTooLong), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &fdBadLen), WHAL_EINVAL);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &unknownFlag), WHAL_EINVAL);
+}
+
+static void Test_Can_Dlc(void)
+{
+    WHAL_ASSERT_EQ(whal_Can_DlcToLen(8, 0), 8);
+    WHAL_ASSERT_EQ(whal_Can_DlcToLen(9, 0), 8);
+    WHAL_ASSERT_EQ(whal_Can_DlcToLen(15, 0), 8);
+#ifdef WHAL_CFG_CAN_FD
+    WHAL_ASSERT_EQ(whal_Can_DlcToLen(8, WHAL_CAN_FLAG_FD), 8);
+    WHAL_ASSERT_EQ(whal_Can_DlcToLen(9, WHAL_CAN_FLAG_FD), 12);
+    WHAL_ASSERT_EQ(whal_Can_DlcToLen(15, WHAL_CAN_FLAG_FD), 64);
+#endif
+    WHAL_ASSERT_EQ(whal_Can_LenToDlc(8), 8);
+    WHAL_ASSERT_EQ(whal_Can_LenToDlc(48), 14);
+    WHAL_ASSERT_EQ(whal_Can_LenToDlc(13), 10);
+    WHAL_ASSERT_EQ(whal_Can_LenToDlc(64), 15);
+    WHAL_ASSERT_EQ(whal_Can_LenToDlc(65), 15);
+}
+
+static void Test_Can_ValidDispatch(void)
+{
+    whal_Can dev = { .driver = &mockCanDriver };
+    whal_Can_Frame std = { .id = WHAL_CAN_STD_ID_MAX, .len = 8 };
+    whal_Can_Frame ext = { .id = WHAL_CAN_EXT_ID_MAX, .flags = WHAL_CAN_FLAG_EXT };
+    whal_Can_Frame rtr = { .id = 0x123, .flags = WHAL_CAN_FLAG_RTR, .len = 4 };
+    whal_Can_Frame fd = { .id = 0x123, .flags = WHAL_CAN_FLAG_FD | WHAL_CAN_FLAG_BRS,
+                          .len = WHAL_CAN_MAX_DATA_LEN };
+    whal_Can_Frame fdEsi = { .id = 0x123, .flags = WHAL_CAN_FLAG_FD | WHAL_CAN_FLAG_ESI };
+    uint8_t state;
+
+    WHAL_ASSERT_EQ(whal_Can_Init(&dev), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &std), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &ext), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &rtr), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &fd), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_Send(&dev, &fdEsi), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_Recv(&dev, &std), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_GetState(&dev, &state, NULL, NULL), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_Recover(&dev), WHAL_SUCCESS);
+    WHAL_ASSERT_EQ(whal_Can_Deinit(&dev), WHAL_SUCCESS);
+}
+
 /* --- Crypto dispatch tests --- */
 
 static uint8_t cIn[16];
@@ -1278,6 +1380,11 @@ void whal_Test_Dispatch(void)
     WHAL_TEST(Test_Display_NullDriver);
     WHAL_TEST(Test_Display_BadArgs);
     WHAL_TEST(Test_Display_ValidDispatch);
+    WHAL_TEST(Test_Can_NullDev);
+    WHAL_TEST(Test_Can_NullDriver);
+    WHAL_TEST(Test_Can_BadFrame);
+    WHAL_TEST(Test_Can_Dlc);
+    WHAL_TEST(Test_Can_ValidDispatch);
     WHAL_TEST(Test_Crypto_NullDev);
     WHAL_TEST(Test_Crypto_NullDriver);
     WHAL_TEST(Test_Crypto_ValidDispatch);

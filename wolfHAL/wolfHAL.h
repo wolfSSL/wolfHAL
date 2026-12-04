@@ -64,5 +64,6 @@
 #include <wolfHAL/sensor/sensor.h>
 #include <wolfHAL/pwm/pwm.h>
 #include <wolfHAL/display/display.h>
+#include <wolfHAL/can/can.h>
 
 #endif /* WOLFHAL_H */
