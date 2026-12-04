@@ -22,6 +22,8 @@ jobs:
             watchdog: iwdg
           - board: stm32u5a5zj_nucleo
             watchdog: wwdg
+          - board: w5100s_evb_pico
+            watchdog: ""
     steps:
       - uses: actions/checkout@v4
 
