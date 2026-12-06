@@ -169,6 +169,10 @@ void whal_Test_Uart_Platform(void);
 void whal_Test_Pl011_Uart(void);
 #endif
 
+#ifdef WHAL_TEST_ENABLE_IMX_UART
+void whal_Test_Imx_Uart(void);
+#endif
+
 #ifdef WHAL_TEST_ENABLE_SPIMEM_PLATFORM
 void whal_Test_SpiMem_Platform(void);
 #endif
@@ -377,6 +381,10 @@ void main(void)
 
 #ifdef WHAL_TEST_ENABLE_PL011_UART
     whal_Test_Pl011_Uart();
+#endif
+
+#ifdef WHAL_TEST_ENABLE_IMX_UART
+    whal_Test_Imx_Uart();
 #endif
 
 #ifdef WHAL_TEST_ENABLE_SPIMEM_PLATFORM

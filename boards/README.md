@@ -27,6 +27,7 @@ build configuration.
 | ST NUCLEO-U5A5ZJ-Q | STM32U5 | Cortex-M33 | `stm32u5a5zj_nucleo/` |
 | ST NUCLEO-WBA55CG | STM32WBA | Cortex-M33 | `stm32wba55cg_nucleo/` |
 | AMD VEK385 (also QEMU `amd-versal2-virt`) | Versal Gen 2 | Cortex-A78 | `versal2_vek385/` |
+| NXP i.MX6Q SABRE Lite (QEMU `sabrelite` only) | i.MX6Q | Cortex-A9 | `imx6q_sabrelite/` |
 
 ## Board Directory Contents
 

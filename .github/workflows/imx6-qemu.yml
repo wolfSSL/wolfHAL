@@ -1,0 +1,28 @@
+name: i.MX6 QEMU Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  qemu:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        extra_cflags: ["", "-DWHAL_CFG_NO_TIMEOUT", "-DWHAL_CFG_64BIT_TICK"]
+    steps:
+      - uses: actions/checkout@v4
+
+      # The sabrelite machine is in the distribution's qemu-system-arm.
+      - name: Install toolchain and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi qemu-system-arm
+
+      - name: Build and run the i.MX6Q SABRE Lite tests on QEMU
+        working-directory: tests
+        run: |
+          CFLAGS="${{ matrix.extra_cflags }}" make BOARD=imx6q_sabrelite
+          CFLAGS="${{ matrix.extra_cflags }}" make BOARD=imx6q_sabrelite qemu
