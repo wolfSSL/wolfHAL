@@ -59,6 +59,7 @@ static void Test_Eth_SendBadLength(void)
                    WHAL_EINVAL);
 }
 
+#ifdef BOARD_ETH_PHY_ID1
 static void Test_Eth_MdioReadPhyId(void)
 {
     uint16_t id1 = 0;
@@ -79,6 +80,7 @@ static void Test_Eth_MdioReadPhyId(void)
     WHAL_ASSERT_EQ(id1, BOARD_ETH_PHY_ID1);
     WHAL_ASSERT_EQ(id2, BOARD_ETH_PHY_ID2);
 }
+#endif /* BOARD_ETH_PHY_ID1 */
 
 
 static void Test_Eth_PhyGetLinkState(void)
@@ -100,7 +102,9 @@ void whal_Test_Eth(void)
     WHAL_TEST_SUITE_START("eth");
     WHAL_TEST(Test_Eth_Api);
     WHAL_TEST(Test_Eth_SendBadLength);
+#ifdef BOARD_ETH_PHY_ID1
     WHAL_TEST(Test_Eth_MdioReadPhyId);
+#endif
     WHAL_TEST(Test_Eth_PhyGetLinkState);
     WHAL_TEST_SUITE_END();
 }
