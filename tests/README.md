@@ -90,3 +90,15 @@ of the OSPI flash:
 make BOARD=versal2_vek385
 make BOARD=versal2_vek385 qemu QEMU=/path/to/qemu-system-aarch64
 ```
+
+The `imx6q_sabrelite` board runs on QEMU only (`sabrelite` machine, i.MX6Q,
+in `qemu-system-arm` 8.2 or later). Its console is UART1 on the i.MX UART
+driver (`imx_uart`), so every result goes through that driver on QEMU's UART
+model. Its `TESTS` are `uart`, with the platform tests on UART2
+(`uart/test_imx6q_uart.c`), and `imx_uart` (`uart/test_imx_uart.c`, the
+driver against an emulated register block):
+
+```
+make BOARD=imx6q_sabrelite
+make BOARD=imx6q_sabrelite qemu
+```
