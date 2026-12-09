@@ -38,6 +38,7 @@ WHAL_SRC = $(WHAL_DIR)/src/reg.c \
            $(WHAL_DIR)/src/block/block.c \
            $(WHAL_DIR)/src/pwm/pwm.c \
            $(WHAL_DIR)/src/display/display.c \
+           $(WHAL_DIR)/src/can/can.c \
            $(WHAL_DIR)/src/crypto/crypto.c \
            $(WHAL_DIR)/src/crypto/aes_ecb.c \
            $(WHAL_DIR)/src/crypto/aes_cbc.c \
