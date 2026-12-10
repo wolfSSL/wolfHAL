@@ -30,6 +30,7 @@ build configuration.
 | AMD VEK385 (also QEMU `amd-versal2-virt`) | Versal Gen 2 | Cortex-A78 | `versal2_vek385/` |
 | NXP i.MX6Q SABRE Lite (QEMU `sabrelite` only) | i.MX6Q | Cortex-A9 | `imx6q_sabrelite/` |
 | WIZnet W5100S-EVB-Pico | RP2040 | Cortex-M0+ | `w5100s_evb_pico/` |
+| Infineon XMC4700 Relax Kit | XMC4 | Cortex-M4 | `xmc4700_relax/` |
 
 ## Board Directory Contents
 
