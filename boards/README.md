@@ -14,6 +14,7 @@ build configuration.
 
 | Board | Platform | CPU | Directory |
 |-------|----------|-----|-----------|
+| Infineon CY8CKIT-059 | PSoC 5LP | Cortex-M3 | `cy8ckit_059/` |
 | Microchip PIC32CZ CA Curiosity Ultra | PIC32CZ | Cortex-M7 | `pic32cz_curiosity_ultra/` |
 | ST NUCLEO-C031C6 | STM32C0 | Cortex-M0+ | `stm32c031_nucleo/` |
 | ST NUCLEO-F091RC | STM32F0 | Cortex-M0 | `stm32f091rc_nucleo/` |
