@@ -70,6 +70,13 @@ void whal_Test_Spi_Loopback_Platform(void);
 #endif
 #endif
 
+#ifdef WHAL_TEST_ENABLE_CAN_LOOPBACK
+void whal_Test_Can_Loopback(void);
+#ifdef WHAL_TEST_ENABLE_CAN_LOOPBACK_PLATFORM
+void whal_Test_Can_Loopback_Platform(void);
+#endif
+#endif
+
 #ifdef WHAL_TEST_ENABLE_CRYPTO_PLATFORM
 void whal_Test_Crypto_Platform(void);
 #endif
@@ -281,6 +288,13 @@ void main(void)
     whal_Test_Spi_Loopback();
 #ifdef WHAL_TEST_ENABLE_SPI_LOOPBACK_PLATFORM
     whal_Test_Spi_Loopback_Platform();
+#endif
+#endif
+
+#ifdef WHAL_TEST_ENABLE_CAN_LOOPBACK
+    whal_Test_Can_Loopback();
+#ifdef WHAL_TEST_ENABLE_CAN_LOOPBACK_PLATFORM
+    whal_Test_Can_Loopback_Platform();
 #endif
 #endif
 

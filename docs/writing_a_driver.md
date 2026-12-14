@@ -1842,6 +1842,67 @@ and duplex as WHAL_ETH_DUPLEX_HALF or WHAL_ETH_DUPLEX_FULL.
 
 ---
 
+## CAN
+
+Header: `wolfHAL/can/can.h`
+
+The CAN driver controls a classic CAN or CAN FD controller. Bit timing,
+operating mode, acceptance filters and any controller memory layout (such as
+FDCAN message RAM) are one-time setup held in the config struct; there are no
+runtime calls to change them. Frames are exchanged one at a time as
+`whal_Can_Frame` structs, whose `len` is a byte count: use `whal_Can_LenToDlc`
+and `whal_Can_DlcToLen` to convert to and from the hardware DLC field.
+
+Define `WHAL_CFG_CAN_FD` to size `whal_Can_Frame.data` for 64-byte FD
+payloads; without it the buffer holds 8 bytes.
+
+### Init
+
+Enter init mode, program the nominal bit timing (and the data bit timing when
+FD is enabled), the mode (normal, loopback, listen-only), and every filter in
+the config's `whal_Can_Filter` array, then leave init mode to join the bus.
+Bound every mode change with a timeout. Disable automatic bus-off recovery in
+hardware (e.g. clear bxCAN `ABOM`) so all controllers recover only through
+Recover. Return WHAL_ENOTSUP for modes the hardware lacks, such as FD on a
+classic-only controller.
+
+### Deinit
+
+Abort pending transmissions and put the controller back in init mode so it no
+longer drives the bus.
+
+### Send
+
+Wait, bounded by the timeout, for a free transmit mailbox or FIFO entry, then
+write the identifier, flags, DLC and payload and request transmission. Return
+WHAL_ETIMEOUT if no slot frees up, WHAL_EHARDWARE if the controller is in
+bus-off, and WHAL_ENOTSUP for FD frames when FD is not enabled. Success means
+the frame was queued, not that it was acknowledged on the bus.
+
+### Recv
+
+Receive a single frame by polling. If an RX FIFO holds a frame, copy out the
+identifier, flags and payload, then release the FIFO entry. Set
+`WHAL_CAN_FLAG_FD` from the hardware FDF bit before converting the DLC with
+`whal_Can_DlcToLen(dlc, flags)`, so a classic frame with DLC 9 to 15 decodes
+as 8 bytes. Return WHAL_ENOTREADY if no frame is available. Do not wait.
+
+### GetState
+
+Read the transmit and receive error counters and map the controller's status
+bits to WHAL_CAN_STATE_ERROR_ACTIVE, ERROR_WARNING, ERROR_PASSIVE or BUS_OFF.
+Any output pointer may be NULL.
+
+### Recover
+
+If the controller is in bus-off, discard pending transmissions and restart it
+(e.g. clear FDCAN `CCCR.INIT`), then wait, bounded by the timeout, for the
+controller to see the required 128 occurrences of 11 recessive bits and return
+to error active. Return WHAL_SUCCESS immediately if the controller is not in
+bus-off. Deciding when and how often to recover is the application's job.
+
+---
+
 ## DMA
 
 Header: `wolfHAL/dma/dma.h`
