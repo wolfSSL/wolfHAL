@@ -112,12 +112,13 @@ extern volatile uint32_t g_tick;
 }
 
 /* RTC watchdog dev initializer: single-instance device defined in
- * esp32c6_rtc_wdt.c. stg0Hold is about 1 s of the 136 kHz RTC slow clock. */
+ * esp32c6_rtc_wdt.c. The hardware doubles stg0Hold with EFUSE_WDT_DELAY_SEL
+ * at 0, giving about 1 s of the 136 kHz RTC slow clock. */
 #define WHAL_CFG_ESP32C6_RTC_WDT_DEV { \
     .base = WHAL_ESP32C6_RTC_WDT_BASE, \
     .driver = WHAL_ESP32C6_RTC_WDT_DRIVER, \
     .cfg = (void *)&(const whal_Esp32c6_RtcWdt_Cfg){ \
-        .stg0Hold = 136000, \
+        .stg0Hold = 68000, \
     }, \
 }
 

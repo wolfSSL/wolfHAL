@@ -34,14 +34,18 @@
  * (SWD). The ROM arms the RWDT during flash boot and the SWD must be fed
  * roughly once a second; a Direct Boot image has no second-stage bootloader
  * to handle either, so the board disables both early in Board_Init. Init arms
- * stage 0 to reset the system after stg0Hold ticks of the RTC slow clock.
+ * stage 0 to reset the system after stg0Hold << (EFUSE_WDT_DELAY_SEL + 1)
+ * ticks of the RTC slow clock. EFUSE_WDT_DELAY_SEL is 0 unless burned, which
+ * makes the timeout twice stg0Hold (TRM 15.2.2.2).
  */
 
 /*
  * @brief RWDT device configuration.
  */
 typedef struct {
-    uint32_t stg0Hold; /* Stage 0 timeout, in RTC slow clock ticks */
+    uint32_t stg0Hold; /* Raw STG0_HOLD value. The stage 0 timeout is
+                        * stg0Hold << (EFUSE_WDT_DELAY_SEL + 1) RTC slow
+                        * clock ticks. */
 } whal_Esp32c6_RtcWdt_Cfg;
 
 /*
@@ -57,7 +61,7 @@ extern const whal_Watchdog whal_Esp32c6_RtcWdt_Dev;
 extern const whal_WatchdogDriver whal_Esp32c6_RtcWdt_Driver;
 
 /*
- * @brief Arm the RWDT to reset the system after stg0Hold ticks.
+ * @brief Arm the RWDT to reset the system after the stage 0 timeout.
  *
  * Clears flash boot protection, sets stage 0 to system reset with stages 1-3
  * off, enables the RWDT and feeds it.
