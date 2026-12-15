@@ -55,6 +55,7 @@ typedef struct {
  */
 extern const whal_Uart whal_Esp32c6_UsbSerialJtag_Dev;
 
+#ifndef WHAL_CFG_ESP32C6_USB_SERIAL_JTAG_DIRECT_API_MAPPING
 /*
  * @brief Driver instance for the ESP32-C6 USB Serial/JTAG controller.
  */
@@ -132,5 +133,6 @@ whal_Error whal_Esp32c6_UsbSerialJtag_SendAsync(whal_Uart *uartDev,
  */
 whal_Error whal_Esp32c6_UsbSerialJtag_RecvAsync(whal_Uart *uartDev, void *data,
                                                 size_t dataSz);
+#endif /* !WHAL_CFG_ESP32C6_USB_SERIAL_JTAG_DIRECT_API_MAPPING */
 
 #endif /* WHAL_ESP32C6_USB_SERIAL_JTAG_H */

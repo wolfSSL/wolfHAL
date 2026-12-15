@@ -198,6 +198,8 @@ whal_Error whal_Esp32c6_Systimer_Init(whal_Timer *timerDev)
                          SYSTIMER_TIMER_COMP_LOAD_Msk);
     }
 
+    whal_Reg32_Write(base, SYSTIMER_INT_CLR_REG, compIntMsk[cfg->comp]);
+
     /* Enable this comparator's alarm interrupt. */
     whal_Reg32_Update(base, SYSTIMER_INT_ENA_REG,
                       compIntMsk[cfg->comp], compIntMsk[cfg->comp]);

@@ -47,6 +47,15 @@ const whal_Uart whal_Esp32c6_UsbSerialJtag_Dev = WHAL_CFG_ESP32C6_USB_SERIAL_JTA
 /* USB full-speed bulk packet size; the hardware flushes at this many bytes. */
 #define USJ_PACKET_SZ                   64
 
+#ifdef WHAL_CFG_ESP32C6_USB_SERIAL_JTAG_DIRECT_API_MAPPING
+#define whal_Esp32c6_UsbSerialJtag_Init      whal_Uart_Init
+#define whal_Esp32c6_UsbSerialJtag_Deinit    whal_Uart_Deinit
+#define whal_Esp32c6_UsbSerialJtag_Send      whal_Uart_Send
+#define whal_Esp32c6_UsbSerialJtag_Recv      whal_Uart_Recv
+#define whal_Esp32c6_UsbSerialJtag_SendAsync whal_Uart_SendAsync
+#define whal_Esp32c6_UsbSerialJtag_RecvAsync whal_Uart_RecvAsync
+#endif /* WHAL_CFG_ESP32C6_USB_SERIAL_JTAG_DIRECT_API_MAPPING */
+
 whal_Error whal_Esp32c6_UsbSerialJtag_Init(whal_Uart *uartDev)
 {
     (void)uartDev;
@@ -172,6 +181,7 @@ whal_Error whal_Esp32c6_UsbSerialJtag_RecvAsync(whal_Uart *uartDev, void *data,
     return WHAL_ENOTSUP;
 }
 
+#ifndef WHAL_CFG_ESP32C6_USB_SERIAL_JTAG_DIRECT_API_MAPPING
 const whal_UartDriver whal_Esp32c6_UsbSerialJtag_Driver = {
     .Init = whal_Esp32c6_UsbSerialJtag_Init,
     .Deinit = whal_Esp32c6_UsbSerialJtag_Deinit,
@@ -180,3 +190,4 @@ const whal_UartDriver whal_Esp32c6_UsbSerialJtag_Driver = {
     .SendAsync = whal_Esp32c6_UsbSerialJtag_SendAsync,
     .RecvAsync = whal_Esp32c6_UsbSerialJtag_RecvAsync,
 };
+#endif /* !WHAL_CFG_ESP32C6_USB_SERIAL_JTAG_DIRECT_API_MAPPING */
