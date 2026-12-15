@@ -40,11 +40,13 @@
  * @brief Compose a UART_CLKDIV_SYNC_REG value for @p baud from a UART_SCLK of
  * @p sclkHz. The divisor is CLKDIV + CLKDIV_FRAG / 16, rounded to the nearest
  * sixteenth. CLKDIV is 12 bits, so @p sclkHz / @p baud must be below 4096
- * (at 40 MHz the lowest baud rate is 9766); Init rejects a larger divisor.
+ * (at 40 MHz the lowest baud rate is 9766). A larger divisor gives UINT32_MAX,
+ * which Init rejects.
  */
 #define WHAL_ESP32C6_UART_CLKDIV(baud, sclkHz) \
-    ((uint32_t)((((uint64_t)(sclkHz) * 16 + (baud) / 2) / (baud)) >> 4) | \
-     ((uint32_t)((((uint64_t)(sclkHz) * 16 + (baud) / 2) / (baud)) & 0xF) << 20))
+    ((((uint64_t)(sclkHz) * 16 + (baud) / 2) / (baud)) >> 16 ? UINT32_MAX : \
+     ((uint32_t)((((uint64_t)(sclkHz) * 16 + (baud) / 2) / (baud)) >> 4) | \
+      ((uint32_t)((((uint64_t)(sclkHz) * 16 + (baud) / 2) / (baud)) & 0xF) << 20)))
 
 /*
  * @brief UART configuration.

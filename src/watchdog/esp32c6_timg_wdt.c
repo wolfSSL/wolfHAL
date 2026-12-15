@@ -102,7 +102,8 @@ whal_Error whal_Esp32c6_TimgWdt_Init(whal_Watchdog *wdgDev)
 
     whal_Reg32_Write(base, TIMG_WDTCONFIG1_REG,
                      whal_SetBits(TIMG_WDT_CLK_PRESCALE_Msk,
-                                  TIMG_WDT_CLK_PRESCALE_Pos, cfg->prescale) |
+                                  TIMG_WDT_CLK_PRESCALE_Pos,
+                                  (uint32_t)cfg->prescale) |
                      TIMG_WDT_DIVCNT_RST_Msk);
     whal_Reg32_Write(base, TIMG_WDTCONFIG2_REG, cfg->stg0Hold);
     whal_Reg32_Update(base, TIMG_WDTCONFIG0_REG,

@@ -37,12 +37,13 @@
  * occupies can be told apart from free flash.
  *
  * While a command runs the flash cannot serve instruction fetches, so each
- * command executes from SRAM (.ramfunc, copied in at startup) with
- * interrupts disabled until the flash reports idle. The busy-waits are bounded
- * by a poll count because the tick stops while interrupts are off. Flash that
- * is still busy after WHAL_ETIMEOUT cannot serve instruction fetches. Reads go
- * through SPI1 rather than the cache; XIP reads of a region this driver
- * modified may return stale cached data.
+ * command runs in routines that the board places in SRAM by defining
+ * WHAL_CFG_RAMFUNC in wolfHAL_board.h, with interrupts
+ * disabled until the flash reports idle. The busy-waits are bounded
+ * by a poll count because the tick stops while interrupts are off. If the flash
+ * is still busy after a timeout and a second wait, the driver resets the system
+ * rather than return into flash. Reads go through SPI1 rather than the cache;
+ * XIP reads of a region this driver modified may return stale cached data.
  */
 
 /*
@@ -115,7 +116,7 @@ whal_Error whal_Esp32c6_Flash_Unlock(whal_Flash *flashDev, size_t addr, size_t l
  *
  * @retval WHAL_SUCCESS  Data read.
  * @retval WHAL_EINVAL   NULL data or range outside the flash.
- * @retval WHAL_ETIMEOUT SPI1 did not finish the command.
+ * @retval WHAL_ETIMEOUT SPI1 stayed busy, then recovered.
  */
 whal_Error whal_Esp32c6_Flash_Read(whal_Flash *flashDev, size_t addr, void *data,
                                    size_t dataSz);
@@ -131,7 +132,7 @@ whal_Error whal_Esp32c6_Flash_Read(whal_Flash *flashDev, size_t addr, void *data
  *
  * @retval WHAL_SUCCESS  Data programmed.
  * @retval WHAL_EINVAL   NULL data or range outside the flash.
- * @retval WHAL_ETIMEOUT SPI1 or the flash stayed busy.
+ * @retval WHAL_ETIMEOUT SPI1 or the flash stayed busy, then recovered.
  */
 whal_Error whal_Esp32c6_Flash_Write(whal_Flash *flashDev, size_t addr,
                                     const void *data, size_t dataSz);
@@ -145,7 +146,7 @@ whal_Error whal_Esp32c6_Flash_Write(whal_Flash *flashDev, size_t addr,
  *
  * @retval WHAL_SUCCESS  Sectors erased.
  * @retval WHAL_EINVAL   Range outside the flash.
- * @retval WHAL_ETIMEOUT SPI1 or the flash stayed busy.
+ * @retval WHAL_ETIMEOUT SPI1 or the flash stayed busy, then recovered.
  */
 whal_Error whal_Esp32c6_Flash_Erase(whal_Flash *flashDev, size_t addr, size_t dataSz);
 #endif /* !WHAL_CFG_ESP32C6_FLASH_DIRECT_API_MAPPING */

@@ -54,9 +54,15 @@ const whal_Flash whal_Esp32c6_Flash_Dev = WHAL_CFG_ESP32C6_FLASH_DEV;
 #define FLASH_CMD_POLL_MAX              100000UL
 #define FLASH_WIP_POLL_MAX              4000000UL
 
+#define LP_AON_SYS_CFG                  0x600B1034UL
+#define LP_AON_HPSYS_SW_RESET_Msk       (1UL << 31)
+
 #define MSTATUS_MIE_Msk                 (1UL << 3)
 
-#define RAMFUNC __attribute__((section(".ramfunc"), noinline))
+#ifndef WHAL_CFG_RAMFUNC
+#error "wolfHAL_board.h must define WHAL_CFG_RAMFUNC"
+#endif
+#define RAMFUNC WHAL_CFG_RAMFUNC
 
 #ifdef WHAL_CFG_ESP32C6_FLASH_DIRECT_API_MAPPING
 #define whal_Esp32c6_Flash_Init   whal_Flash_Init
@@ -94,6 +100,14 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamWaitIdle(uintptr_t base)
     return WHAL_ETIMEOUT;
 }
 
+static RAMFUNC void Esp32c6_Flash_RamRecover(uintptr_t base)
+{
+    if (Esp32c6_Flash_RamWaitIdle(base)) {
+        *(volatile uint32_t *)LP_AON_SYS_CFG = LP_AON_HPSYS_SW_RESET_Msk;
+        while (1);
+    }
+}
+
 /* Read up to FLASH_BUF_SZ bytes at flash offset off. */
 static RAMFUNC whal_Error Esp32c6_Flash_RamRead(uintptr_t base, size_t off,
                                                 uint8_t *dst, size_t len)
@@ -117,6 +131,10 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamRead(uintptr_t base, size_t off,
     }
 
 exit:
+    if (err) {
+        Esp32c6_Flash_RamRecover(base);
+    }
+
     __asm__ volatile("csrs mstatus, %0"
                      :: "r"(mstatus & MSTATUS_MIE_Msk) : "memory");
 
@@ -157,6 +175,10 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamProgram(uintptr_t base, size_t off,
     err = Esp32c6_Flash_RamWaitIdle(base);
 
 exit:
+    if (err) {
+        Esp32c6_Flash_RamRecover(base);
+    }
+
     __asm__ volatile("csrs mstatus, %0"
                      :: "r"(mstatus & MSTATUS_MIE_Msk) : "memory");
 
@@ -188,6 +210,10 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamEraseSector(uintptr_t base, size_t of
     err = Esp32c6_Flash_RamWaitIdle(base);
 
 exit:
+    if (err) {
+        Esp32c6_Flash_RamRecover(base);
+    }
+
     __asm__ volatile("csrs mstatus, %0"
                      :: "r"(mstatus & MSTATUS_MIE_Msk) : "memory");
 

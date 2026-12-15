@@ -132,6 +132,11 @@ extern volatile uint32_t g_tick;
     }, \
 }
 
+/* Places driver routines in RAM; the linker script must put
+ * .ramfunc there. */
+#define WHAL_CFG_RAMFUNC \
+    __attribute__((section(".ramfunc"), noinline))
+
 /* Flash dev initializer: single-instance device defined in esp32c6_flash.c. */
 #define WHAL_CFG_ESP32C6_FLASH_DEV { \
     .base = WHAL_ESP32C6_SPI1_BASE, \
