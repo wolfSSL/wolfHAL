@@ -131,6 +131,10 @@ whal_Error whal_Esp32c6_Uart_Init(whal_Uart *uartDev)
     cfg = (const whal_Esp32c6_Uart_Cfg *)uartDev->cfg;
 #endif
 
+    if (cfg->clkDiv & ~(UART_CLKDIV_Msk | UART_CLKDIV_FRAG_Msk)) {
+        return WHAL_ENOTSUP;
+    }
+
     whal_Reg32_Update(base, UART_CLK_CONF_REG,
                       UART_TX_SCLK_EN_Msk | UART_RX_SCLK_EN_Msk,
                       UART_TX_SCLK_EN_Msk | UART_RX_SCLK_EN_Msk);

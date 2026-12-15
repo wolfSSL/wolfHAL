@@ -49,6 +49,7 @@
 
 #define TICK_SPIN_MAX                   10000000UL
 #define VALID_SPIN_MAX                  100000UL
+#define STALL_READS_MAX                 1000
 
 static uintptr_t SystimerBase(void)
 {
@@ -79,11 +80,22 @@ static uint64_t ReadCount(size_t unit)
     return ((uint64_t)hi << 32) | lo;
 }
 
-static void SpinCounts(size_t unit, uint64_t counts)
+static int SpinCounts(size_t unit, uint64_t counts)
 {
     uint64_t start = ReadCount(unit);
+    uint64_t prev = start;
+    size_t stalled = 0;
 
-    while (ReadCount(unit) - start < counts) {}
+    while (prev - start < counts) {
+        uint64_t now = ReadCount(unit);
+
+        stalled = (now == prev) ? stalled + 1 : 0;
+        if (stalled >= STALL_READS_MAX)
+            return 0;
+        prev = now;
+    }
+
+    return 1;
 }
 
 static int TickAdvances(void)
@@ -137,13 +149,14 @@ static void Test_Systimer_StopStart(void)
     size_t conf;
     uint32_t tickBefore;
     uint32_t tickAfter;
+    int counted;
     int advanced;
 
     stopErr = whal_Timer_Stop(&g_whalTimer);
     conf = whal_Reg32_Read(SystimerBase(), SYSTIMER_CONF_REG);
 
     tickBefore = g_tick;
-    SpinCounts(cfg->unit, 5 * SYSTIMER_TICKS_PER_MS);
+    counted = SpinCounts(cfg->unit, 5 * SYSTIMER_TICKS_PER_MS);
     tickAfter = g_tick;
 
     startErr = whal_Timer_Start(&g_whalTimer);
@@ -156,6 +169,7 @@ static void Test_Systimer_StopStart(void)
     WHAL_ASSERT_EQ(conf & SYSTIMER_TARGET_WORK_EN_Msk(cfg->comp), 0);
     WHAL_ASSERT_EQ(conf & SYSTIMER_UNIT_WORK_EN_Msk(cfg->unit),
                    SYSTIMER_UNIT_WORK_EN_Msk(cfg->unit));
+    WHAL_ASSERT_EQ(counted, 1);
     WHAL_ASSERT_EQ(tickAfter, tickBefore);
     WHAL_ASSERT_EQ(advanced, 1);
 }
@@ -199,6 +213,12 @@ static void Test_Systimer_BadCfg(void)
         .comp = (whal_Esp32c6_Systimer_Comp)(WHAL_ESP32C6_SYSTIMER_COMP2 + 1),
         .period = SYSTIMER_TICKS_PER_MS,
     };
+    whal_Esp32c6_Systimer_Cfg badPeriod = {
+        .mode = WHAL_ESP32C6_SYSTIMER_PERIODIC,
+        .unit = WHAL_ESP32C6_SYSTIMER_UNIT0,
+        .comp = WHAL_ESP32C6_SYSTIMER_COMP1,
+        .period = SYSTIMER_TARGET_PERIOD_Msk + 1,
+    };
     whal_Timer unitDev = {
         .base = SystimerBase(),
         .driver = WHAL_ESP32C6_SYSTIMER_DRIVER,
@@ -209,6 +229,11 @@ static void Test_Systimer_BadCfg(void)
         .driver = WHAL_ESP32C6_SYSTIMER_DRIVER,
         .cfg = &badComp,
     };
+    whal_Timer periodDev = {
+        .base = SystimerBase(),
+        .driver = WHAL_ESP32C6_SYSTIMER_DRIVER,
+        .cfg = &badPeriod,
+    };
 
     WHAL_ASSERT_EQ(whal_Timer_Init(&unitDev), WHAL_EINVAL);
     WHAL_ASSERT_EQ(whal_Timer_Start(&unitDev), WHAL_EINVAL);
@@ -218,6 +243,8 @@ static void Test_Systimer_BadCfg(void)
     WHAL_ASSERT_EQ(whal_Timer_Deinit(&compDev), WHAL_EINVAL);
     WHAL_ASSERT_EQ(whal_Timer_Start(&compDev), WHAL_EINVAL);
     WHAL_ASSERT_EQ(whal_Timer_Stop(&compDev), WHAL_EINVAL);
+
+    WHAL_ASSERT_EQ(whal_Timer_Init(&periodDev), WHAL_ENOTSUP);
 }
 
 static void Test_Systimer_OneShot(void)

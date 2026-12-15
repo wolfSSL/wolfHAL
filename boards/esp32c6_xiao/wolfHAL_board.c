@@ -109,21 +109,6 @@ whal_Error Board_Init(void)
         return err;
     }
 
-    err = whal_Uart_Init(&g_whalUart);
-    if (err) {
-        return err;
-    }
-
-    err = whal_Uart_Init((whal_Uart *)&whal_Esp32c6_UsbSerialJtag_Dev);
-    if (err) {
-        return err;
-    }
-
-    err = whal_Flash_Init(BOARD_FLASH_DEV);
-    if (err) {
-        return err;
-    }
-
     err = whal_Irq_Init(WHAL_INTERNAL_DEV);
     if (err) {
         return err;
@@ -144,6 +129,21 @@ whal_Error Board_Init(void)
     }
 
     err = whal_Timer_Start(&g_whalTimer);
+    if (err) {
+        return err;
+    }
+
+    err = whal_Uart_Init(&g_whalUart);
+    if (err) {
+        return err;
+    }
+
+    err = whal_Uart_Init((whal_Uart *)&whal_Esp32c6_UsbSerialJtag_Dev);
+    if (err) {
+        return err;
+    }
+
+    err = whal_Flash_Init(BOARD_FLASH_DEV);
     if (err) {
         return err;
     }

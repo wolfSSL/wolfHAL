@@ -40,10 +40,10 @@
  * @brief Compose a UART_CLKDIV_SYNC_REG value for @p baud from a UART_SCLK of
  * @p sclkHz. The divisor is CLKDIV + CLKDIV_FRAG / 16, rounded to the nearest
  * sixteenth. CLKDIV is 12 bits, so @p sclkHz / @p baud must be below 4096
- * (at 40 MHz the lowest baud rate is 9766).
+ * (at 40 MHz the lowest baud rate is 9766); Init rejects a larger divisor.
  */
 #define WHAL_ESP32C6_UART_CLKDIV(baud, sclkHz) \
-    ((uint32_t)(((((uint64_t)(sclkHz) * 16 + (baud) / 2) / (baud)) >> 4) & 0xFFF) | \
+    ((uint32_t)((((uint64_t)(sclkHz) * 16 + (baud) / 2) / (baud)) >> 4) | \
      ((uint32_t)((((uint64_t)(sclkHz) * 16 + (baud) / 2) / (baud)) & 0xF) << 20))
 
 /*
@@ -75,6 +75,7 @@ extern const whal_UartDriver whal_Esp32c6_Uart_Driver;
  *
  * @retval WHAL_SUCCESS  Initialization completed.
  * @retval WHAL_EINVAL   Invalid arguments.
+ * @retval WHAL_ENOTSUP  The clock divisor does not fit the hardware field.
  * @retval WHAL_ETIMEOUT Pending transmit or register sync did not finish.
  */
 whal_Error whal_Esp32c6_Uart_Init(whal_Uart *uartDev);

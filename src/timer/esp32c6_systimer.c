@@ -167,6 +167,11 @@ whal_Error whal_Esp32c6_Systimer_Init(whal_Timer *timerDev)
         return WHAL_EINVAL;
     }
 
+    if (cfg->mode == WHAL_ESP32C6_SYSTIMER_PERIODIC &&
+        cfg->period > SYSTIMER_TARGET_PERIOD_Msk) {
+        return WHAL_ENOTSUP;
+    }
+
     if (cfg->mode == WHAL_ESP32C6_SYSTIMER_PERIODIC) {
         /* Period mode (TRM 13.5.3): select unit + period, load, then set mode. */
         whal_Reg32_Write(base, SYSTIMER_TARGET_CONF_REG(cfg->comp),

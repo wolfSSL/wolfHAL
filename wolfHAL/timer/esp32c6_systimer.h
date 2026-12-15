@@ -94,6 +94,7 @@ extern const whal_TimerDriver whal_Esp32c6_Systimer_Driver;
  *
  * @retval WHAL_SUCCESS Initialization completed.
  * @retval WHAL_EINVAL  Invalid arguments.
+ * @retval WHAL_ENOTSUP The period does not fit the 26-bit hardware field.
  */
 whal_Error whal_Esp32c6_Systimer_Init(whal_Timer *timerDev);
 

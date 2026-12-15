@@ -73,12 +73,12 @@
 
 /* GPIO_FUNCn_OUT_SEL_CFG_REG fields (Cfg.outputCfg values). */
 #define GPIO_FUNC_OUT_SEL_Pos      0
-#define GPIO_FUNC_OUT_SEL_Msk      (WHAL_BITMASK(9) << GPIO_FUNC_OUT_SEL_Pos)
-#define GPIO_FUNC_OUT_INV_SEL_Pos  9
+#define GPIO_FUNC_OUT_SEL_Msk      (WHAL_BITMASK(8) << GPIO_FUNC_OUT_SEL_Pos)
+#define GPIO_FUNC_OUT_INV_SEL_Pos  8
 #define GPIO_FUNC_OUT_INV_SEL_Msk  (1UL << GPIO_FUNC_OUT_INV_SEL_Pos)
-#define GPIO_FUNC_OEN_SEL_Pos      10
+#define GPIO_FUNC_OEN_SEL_Pos      9
 #define GPIO_FUNC_OEN_SEL_Msk      (1UL << GPIO_FUNC_OEN_SEL_Pos)
-#define GPIO_FUNC_OEN_INV_SEL_Pos  11
+#define GPIO_FUNC_OEN_INV_SEL_Pos  10
 #define GPIO_FUNC_OEN_INV_SEL_Msk  (1UL << GPIO_FUNC_OEN_INV_SEL_Pos)
 
 /* MCU_SEL value selecting the GPIO (matrix) function; OUT_SEL value driving a

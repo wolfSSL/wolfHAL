@@ -69,6 +69,8 @@ static inline whal_Error whal_Esp32c6_Gpio_ConfigurePin(const uintptr_t base, co
 
     if (pinCfg->outputEnable) {
         whal_Reg32_Write(base, GPIO_ENABLE_W1TS_REG, 1UL << pinCfg->pin);
+    } else {
+        whal_Reg32_Write(base, GPIO_ENABLE_W1TC_REG, 1UL << pinCfg->pin);
     }
 
     return WHAL_SUCCESS;
