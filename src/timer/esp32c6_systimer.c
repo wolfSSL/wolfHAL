@@ -263,6 +263,14 @@ whal_Error whal_Esp32c6_Systimer_Start(whal_Timer *timerDev)
         return WHAL_EINVAL;
     }
 
+    if (cfg->mode == WHAL_ESP32C6_SYSTIMER_PERIODIC) {
+        whal_Reg32_Update(base, SYSTIMER_TARGET_CONF_REG(cfg->comp),
+                          SYSTIMER_TARGET_PERIOD_MODE_Msk, 0);
+        whal_Reg32_Update(base, SYSTIMER_TARGET_CONF_REG(cfg->comp),
+                          SYSTIMER_TARGET_PERIOD_MODE_Msk,
+                          SYSTIMER_TARGET_PERIOD_MODE_Msk);
+    }
+
     /* Run the shared counter and enable this comparator. */
     enMsk = unitWorkEnMsk[cfg->unit] | compWorkEnMsk[cfg->comp];
     whal_Reg32_Update(base, SYSTIMER_CONF_REG, enMsk, enMsk);
