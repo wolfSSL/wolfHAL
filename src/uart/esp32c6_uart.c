@@ -39,8 +39,9 @@
 #define UART_RXFIFO_RD_BYTE_Pos         0
 #define UART_RXFIFO_RD_BYTE_Msk         (WHAL_BITMASK(8) << UART_RXFIFO_RD_BYTE_Pos)
 
-/* INT_RAW and INT_CLR share one bit layout. */
+/* INT_RAW, INT_ENA and INT_CLR share one bit layout. */
 #define UART_INT_RAW_REG                0x0004
+#define UART_INT_ENA_REG                0x000C
 #define UART_INT_CLR_REG                0x0010
 #define UART_PARITY_ERR_INT_Pos         2
 #define UART_PARITY_ERR_INT_Msk         (1UL << UART_PARITY_ERR_INT_Pos)
@@ -138,6 +139,8 @@ whal_Error whal_Esp32c6_Uart_Init(whal_Uart *uartDev)
     whal_Reg32_Update(base, UART_CLK_CONF_REG,
                       UART_TX_SCLK_EN_Msk | UART_RX_SCLK_EN_Msk,
                       UART_TX_SCLK_EN_Msk | UART_RX_SCLK_EN_Msk);
+
+    whal_Reg32_Write(base, UART_INT_ENA_REG, 0);
 
     /* Drain pending output before changing the baud rate. */
     err = whal_Reg32_ReadPoll(base, UART_STATUS_REG, UART_TXFIFO_CNT_Msk, 0,

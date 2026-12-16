@@ -63,7 +63,13 @@ whal_Error whal_Esp32c6_Intc_Init(whal_Irq *irqDev)
 {
     const whal_Esp32c6_Intc_DevCfg *devCfg =
         (const whal_Esp32c6_Intc_DevCfg *)whal_Esp32c6_Intc_Dev.cfg;
+    uintptr_t base = whal_Esp32c6_Intc_Dev.base;
     (void)irqDev;
+
+    for (size_t src = 0; src < WHAL_ESP32C6_INTSRC_COUNT; src++) {
+        whal_Reg32_Update(base, INTMTX_SOURCE_MAP_REG(src),
+                          INTMTX_SOURCE_MAP_Msk, 0);
+    }
 
     whal_Reg32_Update(devCfg->plicMxBase, PLIC_MXINT_THRESH_REG,
                       PLIC_MXINT_THRESH_Msk,

@@ -69,7 +69,8 @@ extern const whal_Irq whal_Esp32c6_Intc_Dev;
 extern const whal_IrqDriver whal_Esp32c6_Intc_Driver;
 
 /*
- * @brief Mask priority-0 lines and enable interrupts globally (mstatus.MIE).
+ * @brief Unroute every source, mask priority-0 lines and enable interrupts
+ * globally (mstatus.MIE).
  *
  * @param irqDev IRQ device instance.
  *

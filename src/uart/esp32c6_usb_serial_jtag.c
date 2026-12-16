@@ -95,6 +95,7 @@ whal_Error whal_Esp32c6_UsbSerialJtag_Send(whal_Uart *uartDev, const void *data,
         while (!(whal_Reg32_Read(base, USJ_EP1_CONF_REG) &
                  USJ_IN_EP_DATA_FREE_Msk)) {
             if (WHAL_TIMEOUT_EXPIRED(cfg->timeout)) {
+                whal_Reg32_Write(base, USJ_EP1_CONF_REG, USJ_WR_DONE_Msk);
                 return WHAL_ETIMEOUT;
             }
         }
@@ -109,6 +110,7 @@ whal_Error whal_Esp32c6_UsbSerialJtag_Send(whal_Uart *uartDev, const void *data,
         while (!(whal_Reg32_Read(base, USJ_EP1_CONF_REG) &
                  USJ_IN_EP_DATA_FREE_Msk)) {
             if (WHAL_TIMEOUT_EXPIRED(cfg->timeout)) {
+                whal_Reg32_Write(base, USJ_EP1_CONF_REG, USJ_WR_DONE_Msk);
                 return WHAL_ETIMEOUT;
             }
         }

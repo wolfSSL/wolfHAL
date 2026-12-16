@@ -68,6 +68,7 @@ static void Test_Intc_TickRouted(void)
     WHAL_ASSERT_EQ(whal_Reg32_Read(PlicMxBase(), PLIC_MXINT_ENABLE_REG) &
                    (1UL << BOARD_SYSTIMER_CPU_INT),
                    1UL << BOARD_SYSTIMER_CPU_INT);
+    WHAL_ASSERT_EQ(SourceMap(WHAL_ESP32C6_INTSRC_UART0), 0);
 }
 
 static void Test_Intc_RejectsBadCfg(void)

@@ -49,7 +49,11 @@ extern volatile uint32_t g_tick;
 #define BOARD_USB_SERIAL_DEV ((whal_Uart *)&whal_Esp32c6_UsbSerialJtag_Dev)
 #define BOARD_TIMER_DEV (&g_whalTimer)
 #define BOARD_RTC_WDT_DEV ((whal_Watchdog *)&whal_Esp32c6_RtcWdt_Dev)
+#ifdef BOARD_WATCHDOG_RTC
+#define BOARD_WATCHDOG_DEV BOARD_RTC_WDT_DEV
+#else
 #define BOARD_WATCHDOG_DEV (&g_whalTimg0Wdt)
+#endif
 #define BOARD_FLASH_DEV   ((whal_Flash *)&whal_Esp32c6_Flash_Dev)
 
 /* GPIO dev initializer: GPIO15 (BOARD_LED_PIN, active-low user LED) as a
