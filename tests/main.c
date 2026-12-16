@@ -172,6 +172,10 @@ void whal_Test_Uart_Platform(void);
 #endif
 #endif
 
+#ifdef WHAL_TEST_ENABLE_USB_UART_PLATFORM
+void whal_Test_UsbUart_Platform(void);
+#endif
+
 #ifdef WHAL_TEST_ENABLE_PL011_UART
 void whal_Test_Pl011_Uart(void);
 #endif
@@ -391,6 +395,10 @@ void main(void)
 #ifdef WHAL_TEST_ENABLE_UART_PLATFORM
     whal_Test_Uart_Platform();
 #endif
+#endif
+
+#ifdef WHAL_TEST_ENABLE_USB_UART_PLATFORM
+    whal_Test_UsbUart_Platform();
 #endif
 
 #ifdef WHAL_TEST_ENABLE_PL011_UART
