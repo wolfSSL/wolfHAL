@@ -91,6 +91,7 @@ SECTIONS
     .vectors : ALIGN(256)
     {
         KEEP(*(.vectors))
+        . = ALIGN(4);
     } > FLASH
 
     /* Flash load address of .data, read by the startup copy loop. */
@@ -138,6 +139,8 @@ SECTIONS
         . = . + _Min_Stack_Size;
         . = ALIGN(16);
     } > RAM
+
+    ASSERT(_start == ORIGIN(FLASH) + 8, "_start must be at the Direct Boot entry")
 
     /DISCARD/ :
     {

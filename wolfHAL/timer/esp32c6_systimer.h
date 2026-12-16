@@ -69,7 +69,7 @@ typedef struct {
     whal_Esp32c6_Systimer_Unit unit;
     whal_Esp32c6_Systimer_Comp comp;
     uint64_t compValue;  /* One-shot: absolute 52-bit alarm value. */
-    uint32_t period;     /* Periodic: 26-bit alarm interval in ticks. */
+    uint32_t period;     /* Periodic: nonzero 26-bit alarm interval in ticks. */
 } whal_Esp32c6_Systimer_Cfg;
 
 /*
@@ -94,7 +94,7 @@ extern const whal_TimerDriver whal_Esp32c6_Systimer_Driver;
  *
  * @retval WHAL_SUCCESS Initialization completed.
  * @retval WHAL_EINVAL  Invalid arguments.
- * @retval WHAL_ENOTSUP The period does not fit the 26-bit hardware field.
+ * @retval WHAL_ENOTSUP The period is 0 or does not fit the 26-bit hardware field.
  */
 whal_Error whal_Esp32c6_Systimer_Init(whal_Timer *timerDev);
 
@@ -130,8 +130,9 @@ whal_Error whal_Esp32c6_Systimer_Start(whal_Timer *timerDev);
 whal_Error whal_Esp32c6_Systimer_Stop(whal_Timer *timerDev);
 
 /*
- * @brief Reload the shared counter unit to 0. Affects every comparator on
- * that unit.
+ * @brief Reload the shared counter unit to 0 and restart this comparator's
+ * period. Other periodic comparators on that unit keep their old targets until
+ * they are stopped and started.
  *
  * @param timerDev Timer device instance.
  *

@@ -163,12 +163,13 @@ whal_Error whal_Esp32c6_Systimer_Init(whal_Timer *timerDev)
 #endif
 
     if (cfg->unit > WHAL_ESP32C6_SYSTIMER_UNIT1 ||
-        cfg->comp > WHAL_ESP32C6_SYSTIMER_COMP2) {
+        cfg->comp > WHAL_ESP32C6_SYSTIMER_COMP2 ||
+        cfg->mode > WHAL_ESP32C6_SYSTIMER_ONESHOT) {
         return WHAL_EINVAL;
     }
 
     if (cfg->mode == WHAL_ESP32C6_SYSTIMER_PERIODIC &&
-        cfg->period > SYSTIMER_TARGET_PERIOD_Msk) {
+        (cfg->period == 0 || cfg->period > SYSTIMER_TARGET_PERIOD_Msk)) {
         return WHAL_ENOTSUP;
     }
 
@@ -314,10 +315,12 @@ whal_Error whal_Esp32c6_Systimer_Reset(whal_Timer *timerDev)
     const whal_Esp32c6_Systimer_Cfg *cfg =
         (const whal_Esp32c6_Systimer_Cfg *)whal_Esp32c6_Systimer_Dev.cfg;
     uintptr_t base = whal_Esp32c6_Systimer_Dev.base;
+    uint32_t compEn;
     (void)timerDev;
 #else
     const whal_Esp32c6_Systimer_Cfg *cfg;
     uintptr_t base;
+    uint32_t compEn;
 
     if (!timerDev || !timerDev->cfg) {
         return WHAL_EINVAL;
@@ -327,9 +330,13 @@ whal_Error whal_Esp32c6_Systimer_Reset(whal_Timer *timerDev)
     cfg = (const whal_Esp32c6_Systimer_Cfg *)timerDev->cfg;
 #endif
 
-    if (cfg->unit > WHAL_ESP32C6_SYSTIMER_UNIT1) {
+    if (cfg->unit > WHAL_ESP32C6_SYSTIMER_UNIT1 ||
+        cfg->comp > WHAL_ESP32C6_SYSTIMER_COMP2) {
         return WHAL_EINVAL;
     }
+
+    compEn = whal_Reg32_Read(base, SYSTIMER_CONF_REG) & compWorkEnMsk[cfg->comp];
+    whal_Reg32_Update(base, SYSTIMER_CONF_REG, compWorkEnMsk[cfg->comp], 0);
 
     /* Reload the shared counter to 0. This affects every comparator on this
      * unit, since they share the one time base. */
@@ -337,6 +344,16 @@ whal_Error whal_Esp32c6_Systimer_Reset(whal_Timer *timerDev)
     whal_Reg32_Write(base, SYSTIMER_UNIT_LOAD_LO_REG(cfg->unit), 0);
     whal_Reg32_Write(base, SYSTIMER_UNIT_LOAD_REG(cfg->unit),
                      SYSTIMER_TIMER_UNIT_LOAD_Msk);
+
+    if (cfg->mode == WHAL_ESP32C6_SYSTIMER_PERIODIC) {
+        whal_Reg32_Update(base, SYSTIMER_TARGET_CONF_REG(cfg->comp),
+                          SYSTIMER_TARGET_PERIOD_MODE_Msk, 0);
+        whal_Reg32_Update(base, SYSTIMER_TARGET_CONF_REG(cfg->comp),
+                          SYSTIMER_TARGET_PERIOD_MODE_Msk,
+                          SYSTIMER_TARGET_PERIOD_MODE_Msk);
+    }
+
+    whal_Reg32_Update(base, SYSTIMER_CONF_REG, compWorkEnMsk[cfg->comp], compEn);
 
     return WHAL_SUCCESS;
 }

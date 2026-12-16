@@ -45,7 +45,8 @@ extern volatile uint32_t g_tick;
 
 /* BOARD_*_DEV: how this board reaches each peripheral. */
 #define BOARD_GPIO_DEV  WHAL_INTERNAL_DEV
-#define BOARD_UART_DEV  ((whal_Uart *)&whal_Esp32c6_UsbSerialJtag_Dev)
+#define BOARD_UART_DEV  BOARD_USB_SERIAL_DEV
+#define BOARD_USB_SERIAL_DEV ((whal_Uart *)&whal_Esp32c6_UsbSerialJtag_Dev)
 #define BOARD_TIMER_DEV (&g_whalTimer)
 #define BOARD_RTC_WDT_DEV ((whal_Watchdog *)&whal_Esp32c6_RtcWdt_Dev)
 #define BOARD_WATCHDOG_DEV (&g_whalTimg0Wdt)

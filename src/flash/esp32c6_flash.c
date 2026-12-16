@@ -42,14 +42,22 @@ const whal_Flash whal_Esp32c6_Flash_Dev = WHAL_CFG_ESP32C6_FLASH_DEV;
 #define SPI_MEM_ADDR_REG                0x0004
 #define SPI_MEM_ADDR_LEN_Pos            24
 
+#define SPI_MEM_CTRL_REG                0x0008
+
+#define SPI_MEM_USER_REG                0x0018
+#define SPI_MEM_USR_DUMMY_Msk           (1UL << 29)
+
 #define SPI_MEM_RD_STATUS_REG           0x002C
 #define FLASH_SR_WIP_Msk                (1UL << 0)
 
 #define SPI_MEM_W0_REG                  0x0058
 
+#define SPI_MEM_REG(base, reg)          (*(volatile uint32_t *)((base) + (reg)))
+
 #define FLASH_BUF_SZ                    64
 #define FLASH_PAGE_SZ                   256
 #define FLASH_SECTOR_SZ                 4096
+#define FLASH_ADDR_SPACE_SZ             (1UL << SPI_MEM_ADDR_LEN_Pos)
 
 #define FLASH_CMD_POLL_MAX              100000UL
 #define FLASH_WIP_POLL_MAX              4000000UL
@@ -78,7 +86,7 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamWaitCmd(uintptr_t base,
                                                    size_t pollMax)
 {
     for (size_t i = 0; i < pollMax; i++) {
-        if (!whal_Reg32_Read(base, SPI_MEM_CMD_REG)) {
+        if (!SPI_MEM_REG(base, SPI_MEM_CMD_REG)) {
             return WHAL_SUCCESS;
         }
     }
@@ -89,11 +97,11 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamWaitCmd(uintptr_t base,
 static RAMFUNC whal_Error Esp32c6_Flash_RamWaitIdle(uintptr_t base)
 {
     for (size_t i = 0; i < FLASH_WIP_POLL_MAX; i++) {
-        whal_Reg32_Write(base, SPI_MEM_CMD_REG, SPI_MEM_FLASH_RDSR_Msk);
+        SPI_MEM_REG(base, SPI_MEM_CMD_REG) = SPI_MEM_FLASH_RDSR_Msk;
         if (Esp32c6_Flash_RamWaitCmd(base, FLASH_CMD_POLL_MAX)) {
             return WHAL_ETIMEOUT;
         }
-        if (!(whal_Reg32_Read(base, SPI_MEM_RD_STATUS_REG) & FLASH_SR_WIP_Msk)) {
+        if (!(SPI_MEM_REG(base, SPI_MEM_RD_STATUS_REG) & FLASH_SR_WIP_Msk)) {
             return WHAL_SUCCESS;
         }
     }
@@ -119,15 +127,15 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamRead(uintptr_t base, size_t off,
     __asm__ volatile("csrrc %0, mstatus, %1"
                      : "=r"(mstatus) : "r"(MSTATUS_MIE_Msk) : "memory");
 
-    whal_Reg32_Write(base, SPI_MEM_ADDR_REG, off | (len << SPI_MEM_ADDR_LEN_Pos));
-    whal_Reg32_Write(base, SPI_MEM_CMD_REG, SPI_MEM_FLASH_READ_Msk);
+    SPI_MEM_REG(base, SPI_MEM_ADDR_REG) = off | (len << SPI_MEM_ADDR_LEN_Pos);
+    SPI_MEM_REG(base, SPI_MEM_CMD_REG) = SPI_MEM_FLASH_READ_Msk;
     err = Esp32c6_Flash_RamWaitCmd(base, FLASH_CMD_POLL_MAX);
     if (err) {
         goto exit;
     }
 
     for (size_t i = 0; i < len; i++) {
-        size_t word = whal_Reg32_Read(base, SPI_MEM_W0_REG + (i & ~3UL));
+        size_t word = SPI_MEM_REG(base, SPI_MEM_W0_REG + (i & ~3UL));
         dst[i] = (uint8_t)(word >> (8 * (i & 3)));
     }
 
@@ -157,17 +165,18 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamProgram(uintptr_t base, size_t off,
         for (size_t j = 0; j < 4 && i + j < len; j++) {
             word |= (size_t)src[i + j] << (8 * j);
         }
-        whal_Reg32_Write(base, SPI_MEM_W0_REG + i, word);
+        SPI_MEM_REG(base, SPI_MEM_W0_REG + i) = word;
     }
 
-    whal_Reg32_Write(base, SPI_MEM_CMD_REG, SPI_MEM_FLASH_WREN_Msk);
+    SPI_MEM_REG(base, SPI_MEM_CMD_REG) = SPI_MEM_FLASH_WREN_Msk;
     err = Esp32c6_Flash_RamWaitCmd(base, FLASH_CMD_POLL_MAX);
     if (err) {
         goto exit;
     }
 
-    whal_Reg32_Write(base, SPI_MEM_ADDR_REG, off | (len << SPI_MEM_ADDR_LEN_Pos));
-    whal_Reg32_Write(base, SPI_MEM_CMD_REG, SPI_MEM_FLASH_PP_Msk);
+    SPI_MEM_REG(base, SPI_MEM_ADDR_REG) = off | (len << SPI_MEM_ADDR_LEN_Pos);
+    SPI_MEM_REG(base, SPI_MEM_USER_REG) &= ~SPI_MEM_USR_DUMMY_Msk;
+    SPI_MEM_REG(base, SPI_MEM_CMD_REG) = SPI_MEM_FLASH_PP_Msk;
     err = Esp32c6_Flash_RamWaitCmd(base, FLASH_WIP_POLL_MAX);
     if (err) {
         goto exit;
@@ -195,14 +204,15 @@ static RAMFUNC whal_Error Esp32c6_Flash_RamEraseSector(uintptr_t base, size_t of
     __asm__ volatile("csrrc %0, mstatus, %1"
                      : "=r"(mstatus) : "r"(MSTATUS_MIE_Msk) : "memory");
 
-    whal_Reg32_Write(base, SPI_MEM_CMD_REG, SPI_MEM_FLASH_WREN_Msk);
+    SPI_MEM_REG(base, SPI_MEM_CMD_REG) = SPI_MEM_FLASH_WREN_Msk;
     err = Esp32c6_Flash_RamWaitCmd(base, FLASH_CMD_POLL_MAX);
     if (err) {
         goto exit;
     }
 
-    whal_Reg32_Write(base, SPI_MEM_ADDR_REG, off);
-    whal_Reg32_Write(base, SPI_MEM_CMD_REG, SPI_MEM_FLASH_SE_Msk);
+    SPI_MEM_REG(base, SPI_MEM_ADDR_REG) = off;
+    SPI_MEM_REG(base, SPI_MEM_CTRL_REG) = 0;
+    SPI_MEM_REG(base, SPI_MEM_CMD_REG) = SPI_MEM_FLASH_SE_Msk;
     err = Esp32c6_Flash_RamWaitCmd(base, FLASH_WIP_POLL_MAX);
     if (err) {
         goto exit;
@@ -223,7 +233,14 @@ exit:
 
 whal_Error whal_Esp32c6_Flash_Init(whal_Flash *flashDev)
 {
+    const whal_Esp32c6_Flash_Cfg *cfg =
+        (const whal_Esp32c6_Flash_Cfg *)whal_Esp32c6_Flash_Dev.cfg;
     (void)flashDev;
+
+    if (cfg->size > FLASH_ADDR_SPACE_SZ) {
+        return WHAL_ENOTSUP;
+    }
+
     return WHAL_SUCCESS;
 }
 

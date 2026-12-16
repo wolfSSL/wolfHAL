@@ -91,6 +91,7 @@ whal_Error Board_Init(void)
     }
 
     /* Configure the SysClk to use PLL at 160 MHz */
+    whal_Esp32c6_Clock_SetMspiHsDiv(WHAL_ESP32C6_MSPI_HS_DIV_6);
     whal_Esp32c6_Clock_SetSysClk(WHAL_ESP32C6_HP_SYS_CLK_PLL);
     whal_Esp32c6_Clock_ConfigureCpuFreq(WHAL_ESP32C6_CPU_LS_DIV_1,
                                         WHAL_ESP32C6_CPU_HS_DIV_1,
@@ -138,7 +139,7 @@ whal_Error Board_Init(void)
         return err;
     }
 
-    err = whal_Uart_Init((whal_Uart *)&whal_Esp32c6_UsbSerialJtag_Dev);
+    err = whal_Uart_Init(BOARD_USB_SERIAL_DEV);
     if (err) {
         return err;
     }
@@ -190,7 +191,7 @@ whal_Error Board_Deinit(void)
         return err;
     }
 
-    err = whal_Uart_Deinit((whal_Uart *)&whal_Esp32c6_UsbSerialJtag_Dev);
+    err = whal_Uart_Deinit(BOARD_USB_SERIAL_DEV);
     if (err) {
         return err;
     }

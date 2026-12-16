@@ -78,7 +78,7 @@ static inline whal_Error whal_Esp32c6_Gpio_ConfigurePin(const uintptr_t base, co
 
 static inline whal_Error whal_Esp32c6_Gpio_ConfigureInput(const uintptr_t base, const whal_Esp32c6_Gpio_InputCfg *inputCfg)
 {
-    if (!inputCfg || inputCfg->signalNum > 127) {
+    if (!inputCfg || inputCfg->signalNum > 124) {
         return WHAL_EINVAL;
     }
 

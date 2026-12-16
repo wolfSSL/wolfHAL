@@ -67,18 +67,18 @@ void _vector_table(void)
     __asm__ volatile(
         ".option push       \n"
         ".option norvc      \n"
-        "j _default_handler \n"   /*  0  exception entry                     */
+        "j _default_handler \n"   /*  0  exceptions (CLINT: user software)   */
         "j Systimer_Handler \n"   /*  1  SYSTIMER tick (BOARD_SYSTIMER_CPU_INT) */
         "j _default_handler \n"   /*  2                                      */
-        "j _default_handler \n"   /*  3                                      */
-        "j _default_handler \n"   /*  4                                      */
+        "j _default_handler \n"   /*  3  (CLINT: machine software interrupt) */
+        "j _default_handler \n"   /*  4  (CLINT: user timer interrupt)       */
         "j _default_handler \n"   /*  5                                      */
         "j _default_handler \n"   /*  6                                      */
-        "j _default_handler \n"   /*  7  (CLINT: machine software interrupt) */
+        "j _default_handler \n"   /*  7  (CLINT: machine timer interrupt)    */
         "j _default_handler \n"   /*  8                                      */
         "j _default_handler \n"   /*  9                                      */
         "j _default_handler \n"   /* 10                                      */
-        "j _default_handler \n"   /* 11  (CLINT: machine external interrupt) */
+        "j _default_handler \n"   /* 11                                      */
         "j _default_handler \n"   /* 12                                      */
         "j _default_handler \n"   /* 13                                      */
         "j _default_handler \n"   /* 14                                      */

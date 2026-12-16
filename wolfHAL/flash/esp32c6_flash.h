@@ -51,7 +51,7 @@
  */
 typedef struct {
     size_t startAddr; /* XIP address of flash offset 0 (0x42000000) */
-    size_t size;      /* Flash size in bytes */
+    size_t size;      /* Flash size in bytes, up to 16 MB */
 } whal_Esp32c6_Flash_Cfg;
 
 /*
@@ -71,7 +71,8 @@ extern const whal_FlashDriver whal_Esp32c6_Flash_Driver;
  *
  * @param flashDev Flash device instance.
  *
- * @retval WHAL_SUCCESS Always.
+ * @retval WHAL_SUCCESS Initialization completed.
+ * @retval WHAL_ENOTSUP The flash size does not fit 24-bit addressing.
  */
 whal_Error whal_Esp32c6_Flash_Init(whal_Flash *flashDev);
 

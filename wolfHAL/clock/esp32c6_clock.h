@@ -39,6 +39,10 @@
 
 #define WHAL_ESP32C6_CLOCK_BASE   0x60096000
 
+#define WHAL_PCR_MSPI_CLK_CONF_REG       0x001C
+#define WHAL_PCR_MSPI_FAST_HS_DIV_Pos    8
+#define WHAL_PCR_MSPI_FAST_HS_DIV_Msk    (WHAL_BITMASK(8) << WHAL_PCR_MSPI_FAST_HS_DIV_Pos)
+
 /* CPU clock source select (PCR), TRM Reg 8.63.
  * SOC_CLK_SEL[17:16]: 0 = XTAL, 1 = PLL, 2 = RC_FAST. */
 #define WHAL_PCR_SYSCLK_CONF_REG         0x0110
@@ -99,10 +103,23 @@ typedef enum {
 } whal_Esp32c6_Clock_Hs120MForce;
 
 /*
+ * @brief MSPI_FAST_CLK divider from a high-speed source
+ * (PCR_MSPI_FAST_HS_DIV_NUM). Selected when the HP system clock is PLL, where
+ * it divides 480 MHz. Enum value is the register field (divide factor - 1).
+ */
+typedef enum {
+    WHAL_ESP32C6_MSPI_HS_DIV_4 = 3,
+    WHAL_ESP32C6_MSPI_HS_DIV_5 = 4,
+    WHAL_ESP32C6_MSPI_HS_DIV_6 = 5,
+} whal_Esp32c6_Clock_MspiHsDiv;
+
+/*
  * @brief Peripheral clock descriptor (PCR bus clock, reset, and function clock).
  *
  * confReg holds the bus clock enable and reset bits. funcClkReg holds the
- * function clock enable; a funcClkEnMsk of 0 means the peripheral has none.
+ * function clock enable and source select; a funcClkEnMsk of 0 means the
+ * peripheral has no function clock, and a funcClkSelMsk of 0 leaves the source
+ * unchanged. funcClkSel is already in position.
  */
 typedef struct {
     size_t confReg;
@@ -110,7 +127,23 @@ typedef struct {
     size_t rstEnMsk;
     size_t funcClkReg;
     size_t funcClkEnMsk;
+    size_t funcClkSelMsk;
+    size_t funcClkSel;
 } whal_Esp32c6_Clock_PeriphClk;
+
+/*
+ * @brief Set the flash controller clock divider used when the source is PLL.
+ * Set it before switching to PLL: the reset value, /4, gives 120 MHz, which
+ * the controller cannot use uncalibrated. /6 gives 80 MHz.
+ *
+ * @param mspiHsDiv Divider applied when the source is PLL.
+ */
+static inline void whal_Esp32c6_Clock_SetMspiHsDiv(const whal_Esp32c6_Clock_MspiHsDiv mspiHsDiv)
+{
+    whal_Reg32_Update(WHAL_ESP32C6_CLOCK_BASE, WHAL_PCR_MSPI_CLK_CONF_REG,
+                      WHAL_PCR_MSPI_FAST_HS_DIV_Msk,
+                      whal_SetBits(WHAL_PCR_MSPI_FAST_HS_DIV_Msk, WHAL_PCR_MSPI_FAST_HS_DIV_Pos, mspiHsDiv));
+}
 
 /*
  * @brief Select the HP system (CPU root) clock source.
@@ -143,8 +176,8 @@ static inline void whal_Esp32c6_Clock_ConfigureCpuFreq(const whal_Esp32c6_Clock_
 }
 
 /*
- * @brief Enable a peripheral's bus clock, release its reset, and enable its
- * function clock.
+ * @brief Enable a peripheral's bus clock, release its reset, and select and
+ * enable its function clock.
  *
  * @param clk Peripheral clock descriptor.
  *
@@ -157,7 +190,8 @@ static inline whal_Error whal_Esp32c6_Clock_EnablePeriphClk(
                       clk->clkEnMsk | clk->rstEnMsk, clk->clkEnMsk);
     if (clk->funcClkEnMsk) {
         whal_Reg32_Update(WHAL_ESP32C6_CLOCK_BASE, clk->funcClkReg,
-                          clk->funcClkEnMsk, clk->funcClkEnMsk);
+                          clk->funcClkEnMsk | clk->funcClkSelMsk,
+                          clk->funcClkEnMsk | clk->funcClkSel);
     }
     return WHAL_SUCCESS;
 }

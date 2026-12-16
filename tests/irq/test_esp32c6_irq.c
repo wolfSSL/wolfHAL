@@ -116,6 +116,12 @@ static void Test_Intc_EnableDisable(void)
     disableErr = whal_Irq_Disable(WHAL_INTERNAL_DEV, TEST_IRQ_SRC);
     mapDisabled = SourceMap(TEST_IRQ_SRC);
 
+    __asm__ volatile("csrc mie, %0" :: "r"(1UL << TEST_IRQ_LINE) : "memory");
+    whal_Reg32_Update(PlicMxBase(), PLIC_MXINT_ENABLE_REG,
+                      1UL << TEST_IRQ_LINE, 0);
+    whal_Reg32_Update(PlicMxBase(), PLIC_MXINT_PRI_REG(TEST_IRQ_LINE),
+                      PLIC_MXINT_PRI_Msk, 0);
+
     WHAL_ASSERT_EQ(enableErr, WHAL_SUCCESS);
     WHAL_ASSERT_EQ(disableErr, WHAL_SUCCESS);
     WHAL_ASSERT_EQ(mapEnabled, TEST_IRQ_LINE);

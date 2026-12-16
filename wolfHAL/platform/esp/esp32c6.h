@@ -116,7 +116,9 @@
     .clkEnMsk = (1UL << 0),         \
     .rstEnMsk = (1UL << 1),         \
     .funcClkReg = 0x0004,           \
-    .funcClkEnMsk = (1UL << 22)
+    .funcClkEnMsk = (1UL << 22),    \
+    .funcClkSelMsk = (3UL << 20),   \
+    .funcClkSel = (3UL << 20)
 
 #define WHAL_ESP32C6_IOMUX_GATE     \
     .confReg = 0x00E8,              \
