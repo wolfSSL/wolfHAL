@@ -9,6 +9,8 @@ on:
 jobs:
   watchdog-tests:
     runs-on: ubuntu-latest
+    env:
+      GCC_PREFIX: ${{ startsWith(matrix.board, 'esp32c6') && 'riscv64-unknown-elf-' || '' }}
     strategy:
       matrix:
         include:
@@ -24,11 +26,20 @@ jobs:
             watchdog: wwdg
           - board: w5100s_evb_pico
             watchdog: ""
+          - board: esp32c6_devkitc1
+            watchdog: ""
+          - board: esp32c6_devkitc1
+            watchdog: rtc
     steps:
       - uses: actions/checkout@v4
 
       - name: Install ARM toolchain
+        if: ${{ !startsWith(matrix.board, 'esp32c6') }}
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+
+      - name: Install RISC-V toolchain
+        if: startsWith(matrix.board, 'esp32c6')
+        run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-unknown-elf
 
       - name: Build tests
         working-directory: tests
