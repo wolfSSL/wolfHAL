@@ -55,8 +55,8 @@
 #define WHAL_STM32F0_RCC_CFGR_SW_Msk     (WHAL_BITMASK(2) << WHAL_STM32F0_RCC_CFGR_SW_Pos)
 #define WHAL_STM32F0_RCC_CFGR_SWS_Pos    2
 #define WHAL_STM32F0_RCC_CFGR_SWS_Msk    (WHAL_BITMASK(2) << WHAL_STM32F0_RCC_CFGR_SWS_Pos)
-#define WHAL_STM32F0_RCC_CFGR_PLLSRC_Pos 16
-#define WHAL_STM32F0_RCC_CFGR_PLLSRC_Msk (1UL << WHAL_STM32F0_RCC_CFGR_PLLSRC_Pos)
+#define WHAL_STM32F0_RCC_CFGR_PLLSRC_Pos 15
+#define WHAL_STM32F0_RCC_CFGR_PLLSRC_Msk (WHAL_BITMASK(2) << WHAL_STM32F0_RCC_CFGR_PLLSRC_Pos)
 #define WHAL_STM32F0_RCC_CFGR_PLLMUL_Pos 18
 #define WHAL_STM32F0_RCC_CFGR_PLLMUL_Msk (WHAL_BITMASK(4) << WHAL_STM32F0_RCC_CFGR_PLLMUL_Pos)
 
@@ -174,7 +174,6 @@ static inline whal_Error whal_Stm32f0_Rcc_EnablePll(
     const whal_Stm32f0_Rcc_PllCfg *cfg)
 {
     uint32_t rdy;
-    uint32_t pllsrc;
 
     /* Disable PLL before reconfiguring. */
     whal_Reg32_Update(WHAL_STM32F0_RCC_BASE, WHAL_STM32F0_RCC_CR_REG,
@@ -191,13 +190,11 @@ static inline whal_Error whal_Stm32f0_Rcc_EnablePll(
                                    WHAL_STM32F0_RCC_CFGR_PLLMUL_Pos,
                                    cfg->pllmul - 2));
 
-    pllsrc = (cfg->clkSrc == WHAL_STM32F0_RCC_PLLSRC_HSE_PREDIV ||
-              cfg->clkSrc == WHAL_STM32F0_RCC_PLLSRC_HSI48_PREDIV) ? 1 : 0;
     whal_Reg32_Update(WHAL_STM32F0_RCC_BASE, WHAL_STM32F0_RCC_CFGR_REG,
                       WHAL_STM32F0_RCC_CFGR_PLLSRC_Msk,
                       whal_SetBits(WHAL_STM32F0_RCC_CFGR_PLLSRC_Msk,
                                    WHAL_STM32F0_RCC_CFGR_PLLSRC_Pos,
-                                   pllsrc));
+                                   cfg->clkSrc));
 
     whal_Reg32_Update(WHAL_STM32F0_RCC_BASE, WHAL_STM32F0_RCC_CR_REG,
                       WHAL_STM32F0_RCC_CR_PLLON_Msk,
