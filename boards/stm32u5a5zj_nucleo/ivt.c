@@ -48,7 +48,7 @@ void DebugMon_Handler() __attribute__((weak, noreturn, alias("Default_Handler"))
 void PendSV_Handler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void SysTick_Handler() __attribute__((weak, noreturn, alias("Default_Handler")));
 
-/* STM32U5A5 IRQ handlers (positions 0-124 per RM0456 NVIC mapping) */
+/* STM32U5A5 IRQ handlers (positions 0-131 per RM0456 NVIC mapping) */
 void WWDG_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void PVD_PVM_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void RTC_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
@@ -122,7 +122,7 @@ void TIM15_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler"))
 void TIM16_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void TIM17_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void COMP_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
-void OTG_FS_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void OTG_HS_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void CRS_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void FMC_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void OCTOSPI1_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
@@ -156,6 +156,8 @@ void MDF1_FLT2_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handle
 void MDF1_FLT3_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void UCPD1_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void ICACHE_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void OTFDEC1_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void OTFDEC2_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void LPTIM4_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void DCACHE1_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void ADF1_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
@@ -171,12 +173,19 @@ void MDF1_FLT4_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handle
 void MDF1_FLT5_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void CORDIC_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 void FMAC_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void LSECSSD_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void USART6_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void I2C5_ER_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void I2C5_EV_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void I2C6_ER_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void I2C6_EV_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
+void HSPI1_IRQHandler() __attribute__((weak, noreturn, alias("Default_Handler")));
 
 #define RESERVED Default_Handler
 
 /*
  * Cortex-M33 vector table for STM32U5A5xx.
- * Positions per RM0456 NVIC interrupt mapping (124 external interrupts).
+ * Positions per RM0456 NVIC interrupt mapping (132 external interrupts).
  */
 void (* const interrupt_vector_table[])() __attribute__((section(".isr_vector"))) = {
     (void (*)())_estack,      /* Initial stack pointer */
@@ -269,7 +278,7 @@ void (* const interrupt_vector_table[])() __attribute__((section(".isr_vector"))
     TIM16_IRQHandler,          /* 70: TIM16 */
     TIM17_IRQHandler,          /* 71: TIM17 */
     COMP_IRQHandler,           /* 72: COMP */
-    OTG_FS_IRQHandler,         /* 73: OTG_FS */
+    OTG_HS_IRQHandler,         /* 73: OTG_HS */
     CRS_IRQHandler,            /* 74: CRS */
     FMC_IRQHandler,            /* 75: FMC */
     OCTOSPI1_IRQHandler,       /* 76: OCTOSPI1 */
@@ -304,21 +313,30 @@ void (* const interrupt_vector_table[])() __attribute__((section(".isr_vector"))
     MDF1_FLT3_IRQHandler,      /* 105: MDF1 filter 3 */
     UCPD1_IRQHandler,          /* 106: UCPD1 */
     ICACHE_IRQHandler,         /* 107: ICACHE */
-    LPTIM4_IRQHandler,         /* 108: LPTIM4 */
-    DCACHE1_IRQHandler,        /* 109: DCACHE1 */
-    ADF1_IRQHandler,           /* 110: ADF1 */
-    ADC4_IRQHandler,           /* 111: ADC4 */
-    LPDMA1_Channel0_IRQHandler, /* 112: LPDMA1 channel 0 */
-    LPDMA1_Channel1_IRQHandler, /* 113: LPDMA1 channel 1 */
-    LPDMA1_Channel2_IRQHandler, /* 114: LPDMA1 channel 2 */
-    LPDMA1_Channel3_IRQHandler, /* 115: LPDMA1 channel 3 */
-    DMA2D_IRQHandler,          /* 116: DMA2D */
-    DCMI_PSSI_IRQHandler,      /* 117: DCMI/PSSI */
-    OCTOSPI2_IRQHandler,       /* 118: OCTOSPI2 */
-    MDF1_FLT4_IRQHandler,      /* 119: MDF1 filter 4 */
-    MDF1_FLT5_IRQHandler,      /* 120: MDF1 filter 5 */
-    CORDIC_IRQHandler,         /* 121: CORDIC */
-    FMAC_IRQHandler,           /* 122: FMAC */
+    OTFDEC1_IRQHandler,        /* 108: OTFDEC1 */
+    OTFDEC2_IRQHandler,        /* 109: OTFDEC2 */
+    LPTIM4_IRQHandler,         /* 110: LPTIM4 */
+    DCACHE1_IRQHandler,        /* 111: DCACHE1 */
+    ADF1_IRQHandler,           /* 112: ADF1 */
+    ADC4_IRQHandler,           /* 113: ADC4 */
+    LPDMA1_Channel0_IRQHandler, /* 114: LPDMA1 channel 0 */
+    LPDMA1_Channel1_IRQHandler, /* 115: LPDMA1 channel 1 */
+    LPDMA1_Channel2_IRQHandler, /* 116: LPDMA1 channel 2 */
+    LPDMA1_Channel3_IRQHandler, /* 117: LPDMA1 channel 3 */
+    DMA2D_IRQHandler,          /* 118: DMA2D */
+    DCMI_PSSI_IRQHandler,      /* 119: DCMI/PSSI */
+    OCTOSPI2_IRQHandler,       /* 120: OCTOSPI2 */
+    MDF1_FLT4_IRQHandler,      /* 121: MDF1 filter 4 */
+    MDF1_FLT5_IRQHandler,      /* 122: MDF1 filter 5 */
+    CORDIC_IRQHandler,         /* 123: CORDIC */
+    FMAC_IRQHandler,           /* 124: FMAC */
+    LSECSSD_IRQHandler,        /* 125: LSECSSD */
+    USART6_IRQHandler,         /* 126: USART6 */
+    I2C5_ER_IRQHandler,        /* 127: I2C5_ER */
+    I2C5_EV_IRQHandler,        /* 128: I2C5_EV */
+    I2C6_ER_IRQHandler,        /* 129: I2C6_ER */
+    I2C6_EV_IRQHandler,        /* 130: I2C6_EV */
+    HSPI1_IRQHandler,          /* 131: HSPI1 */
 };
 
 void *memcpy(void *dest, const void *src, size_t n)

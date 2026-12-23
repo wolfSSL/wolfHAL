@@ -208,6 +208,8 @@ void Board_WaitMs(size_t ms)
 #define PWR_VOSR_REG   0x00C
 #define PWR_VOSR_VOS_Msk    (1UL << 16)
 #define PWR_VOSR_VOSRDY_Msk (1UL << 15)
+#define PWR_DBPR_REG   0x028
+#define PWR_DBPR_DBP_Msk    (1UL << 0)
 
 static whal_Error Board_SetVosRange1(void)
 {
@@ -248,8 +250,8 @@ whal_Error Board_Init(void)
         return err;
 
     /* Set HPRE5 to div 4 before switching to PLL (AHB5 max 32 MHz).
-     * 100 MHz / 4 = 25 MHz. Value 0b101 = div 4. */
-    err = whal_Stm32wba_Rcc_SetHpre5(5);
+     * 100 MHz / 4 = 25 MHz. Value 0b110 = div 4. */
+    err = whal_Stm32wba_Rcc_SetHpre5(6);
     if (err)
         return err;
 
@@ -273,7 +275,10 @@ whal_Error Board_Init(void)
         return err;
 
 #ifdef BOARD_WATCHDOG_IWDG
-    /* Enable LSI oscillator required by IWDG */
+    /* Enable LSI oscillator required by IWDG. RCC_BDCR1 is write protected
+     * until PWR_DBPR.DBP is set. */
+    whal_Reg32_Update(PWR_BASE, PWR_DBPR_REG, PWR_DBPR_DBP_Msk,
+                      PWR_DBPR_DBP_Msk);
     err = whal_Stm32wba_Rcc_EnableLsi();
     if (err)
         return err;
