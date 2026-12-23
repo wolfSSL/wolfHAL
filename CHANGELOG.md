@@ -2,6 +2,12 @@
 
 All notable changes to wolfHAL are documented in this file.
 
+## [Unreleased]
+
+### Drivers
+
+- **Platform root of trust:** Microchip TS50x (TS500 TrustFLEX) over I2C
+
 ## [1.0.0] - 2026-11-18
 
 First tagged release of wolfHAL.

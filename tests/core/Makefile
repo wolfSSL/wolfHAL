@@ -24,7 +24,7 @@ WHAL_DIR = $(CURDIR)/../..
 INCLUDE = -I$(WHAL_DIR)
 CFLAGS += -Wall -Werror $(INCLUDE) -g3
 
-TEST_SRC = main.c test_bitops.c test_dispatch.c test_endian.c test_reg.c test_timeout.c
+TEST_SRC = main.c test_bitops.c test_dispatch.c test_endian.c test_reg.c test_timeout.c test_ts50x_rot.c
 
 WHAL_SRC = $(WHAL_DIR)/src/reg.c \
            $(WHAL_DIR)/src/gpio/gpio.c \
@@ -39,6 +39,8 @@ WHAL_SRC = $(WHAL_DIR)/src/reg.c \
            $(WHAL_DIR)/src/pwm/pwm.c \
            $(WHAL_DIR)/src/display/display.c \
            $(WHAL_DIR)/src/can/can.c \
+           $(WHAL_DIR)/src/i2c/i2c.c \
+           $(WHAL_DIR)/src/rot/ts50x_rot.c \
            $(WHAL_DIR)/src/crypto/crypto.c \
            $(WHAL_DIR)/src/crypto/aes_ecb.c \
            $(WHAL_DIR)/src/crypto/aes_cbc.c \
