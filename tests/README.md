@@ -74,6 +74,16 @@ and build with the native compiler:
 cd core && make && make run
 ```
 
+## Sim Tests
+
+Host-side tests that drive a driver against a simulated device, and so cannot
+run on a target, live in `sim/`, one directory per driver class (`sim/rot/`
+for the TS50x root of trust). They build with the native compiler:
+
+```
+cd sim && make && make run
+```
+
 ## QEMU Tests
 
 The `versal2_vek385` board runs the hardware tests on QEMU 10.1 or later
