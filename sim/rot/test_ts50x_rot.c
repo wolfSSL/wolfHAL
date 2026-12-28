@@ -23,7 +23,7 @@
 #include <string.h>
 #include <wolfHAL/wolfHAL.h>
 #include <wolfHAL/rot/ts50x_rot.h>
-#include "../../test.h"
+#include "../../tests/test.h"
 
 /*
  * A simulated TS50x register file behind a mock I2C bus. Command registers

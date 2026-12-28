@@ -20,7 +20,7 @@
  */
 
 #include <stdio.h>
-#include "../test.h"
+#include "../tests/test.h"
 
 int g_whalTestPassed;
 int g_whalTestFailed;

@@ -14,6 +14,7 @@ src/                        Driver implementations (generic + platform)
 boards/                     Example board configurations used for testing and examples
 examples/                   Example applications
 tests/                      Test framework and test suites
+sim/                        Host-only tests against simulated devices
 ```
 
 ## Further reading

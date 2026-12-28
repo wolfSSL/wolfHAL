@@ -77,8 +77,9 @@ cd core && make && make run
 ## Sim Tests
 
 Host-side tests that drive a driver against a simulated device, and so cannot
-run on a target, live in `sim/`, one directory per driver class (`sim/rot/`
-for the TS50x root of trust). They build with the native compiler:
+run on a target, live in the top-level `sim/` directory, one directory per
+driver class (`sim/rot/` for the TS50x root of trust). They build with the
+native compiler, from the repository root:
 
 ```
 cd sim && make && make run
