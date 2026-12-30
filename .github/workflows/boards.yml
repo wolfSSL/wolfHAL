@@ -48,6 +48,16 @@ jobs:
         working-directory: tests
         run: CFLAGS="${{ matrix.extra_cflags }}" make BOARD=${{ matrix.board }} RADIO=${{ matrix.radio }}
 
+      - name: Build ieee802154_peer tests
+        if: matrix.radio
+        working-directory: tests
+        run: make clean && CFLAGS="${{ matrix.extra_cflags }}" make BOARD=${{ matrix.board }} RADIO=${{ matrix.radio }} TESTS=ieee802154_peer
+
+      - name: Build ieee802154 peer firmware
+        if: matrix.radio
+        working-directory: tests/peer/ieee802154
+        run: CFLAGS="${{ matrix.extra_cflags }}" make BOARD=${{ matrix.board }}
+
       - name: Build ieee802154_ping
         if: matrix.radio
         working-directory: examples/ieee802154_ping
