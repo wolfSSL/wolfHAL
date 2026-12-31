@@ -62,3 +62,5 @@ tests/core/test_core
 tests/sim/test_sim
 
 *.pdf
+
+boards/*/blobs/

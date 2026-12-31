@@ -83,6 +83,22 @@ In your own projects you may either reuse these defaults by including the
 board `board.mk` as-is, or define your own `BOARD_SOURCE` in your
 application Makefile to select a different set of modules.
 
+## Radio Support
+
+The ESP32-C6 boards build without their IEEE 802.15.4 radio by default. The
+radio links against closed Espressif libraries, which are not part of wolfHAL.
+Download them once per board, then build with `RADIO=1`. Run `make clean`
+whenever `RADIO` changes, since that alone does not rebuild existing objects:
+
+```
+boards/esp32c6_xiao/fetch_blobs.sh
+make -C tests clean
+make -C tests BOARD=esp32c6_xiao RADIO=1
+```
+
+The files go to the board's `blobs/` directory. Set `ESP32C6_BLOB_DIR` to use
+another one.
+
 ## Adding a New Board
 
 1. Create a new directory: `boards/<vendor>_<board>/`

@@ -65,6 +65,29 @@ Peripheral devices are automatically tested by their matching test suite (e.g.,
 `flash` tests iterate all entries in `g_peripheralFlash[]`, `bmi270` tests
 use `g_peripheralSensor[]`).
 
+### Peer Tests
+
+Some tests need a second board. They live in `test_<device>_peer.c`, are left
+out of every board's default `TESTS`, and run against the firmware in
+`peer/<device>/` on the second board. The test board does all the checking and
+printing; the peer only follows its commands.
+
+The `ieee802154_peer` tests send those commands over the radio, so the peer
+needs only power. Flash it once, then build and flash the tests on the other
+board. `RADIO=1` needs libraries that `fetch_blobs.sh` downloads; see
+[boards/README.md](../boards/README.md#radio-support).
+
+```
+../boards/esp32c6_xiao/fetch_blobs.sh
+make -C peer/ieee802154 BOARD=esp32c6_xiao
+make clean
+make BOARD=esp32c6_xiao RADIO=1 TESTS=ieee802154_peer
+```
+
+The peer's LED is on while it is ready. Keep only one pair of boards in range at
+a time, since every pair uses the same channel and addresses. If the peer does
+not answer, the first test fails and the rest are skipped.
+
 ## Core Tests
 
 Host-side unit tests (bitops, dispatch, endian, reg, timeout) live in `core/`
